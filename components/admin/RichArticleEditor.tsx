@@ -116,6 +116,38 @@ function instagramEmbed(value: string) {
   return '';
 }
 
+function vimeoEmbed(value: string) {
+  let url: URL;
+  try {
+    url = new URL(value.trim());
+  } catch {
+    return '';
+  }
+
+  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password || url.port) return '';
+
+  let id: string | undefined;
+  let hash: string | null | undefined;
+  if (url.hostname === 'player.vimeo.com') {
+    id = url.pathname.match(/^\/video\/(\d+)\/?$/)?.[1];
+    hash = url.searchParams.get('h');
+  } else if (['vimeo.com', 'www.vimeo.com'].includes(url.hostname)) {
+    const video = url.pathname.match(/^\/(\d+)(?:\/([a-z0-9]+))?\/?$/i);
+    // Review links carry a review token, which the public player does not need.
+    const review = url.pathname.match(/^\/reviews\/[a-z0-9-]+\/videos\/(\d+)\/?$/i);
+    id = video?.[1] ?? review?.[1];
+    hash = video?.[2] ?? url.searchParams.get('h');
+  }
+
+  if (!id || (hash && !/^[a-z0-9]+$/i.test(hash))) return '';
+  const src = `https://player.vimeo.com/video/${id}${hash ? `?h=${hash}` : ''}`;
+  return `<figure class="article-embed article-embed-vimeo"><iframe src="${src}" title="Vimeo video" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></figure><p><br></p>`;
+}
+
+function articleEmbed(value: string) {
+  return youtubeEmbed(value) || instagramEmbed(value) || vimeoEmbed(value);
+}
+
 function inlinePlain(value: string) {
   let output = escapeHtml(value.trim());
   output = output.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
@@ -142,7 +174,7 @@ function plainTextToHtml(value: string) {
     const line = lines[i].trim();
     if (!line) { i += 1; continue; }
 
-    const embed = youtubeEmbed(line) || instagramEmbed(line);
+    const embed = articleEmbed(line);
     if (embed) { out.push(embed); i += 1; continue; }
 
     if (line.includes('|') && i + 1 < lines.length && isTableDivider(lines[i + 1])) {
@@ -200,7 +232,7 @@ function plainTextToHtml(value: string) {
       const next = lines[i].trim();
       if (/^(#{1,4})\s+/.test(next) || /^[-*•]\s+/.test(next) || /^\d+[.)]\s+/.test(next) || /^>\s?/.test(next)) break;
       if (next.includes('|') && i + 1 < lines.length && isTableDivider(lines[i + 1])) break;
-      if (youtubeEmbed(next) || instagramEmbed(next)) break;
+      if (articleEmbed(next)) break;
       paragraph.push(next);
       i += 1;
     }
@@ -697,6 +729,15 @@ export function RichArticleEditor({ value, onChange, placeholder = 'Write or pas
     insertHtml(embed);
   }
 
+  function addVimeo() {
+    const url = window.prompt('Paste a Vimeo video, player or review link. The video must allow embeds on Webfit News.');
+    if (!url) return;
+    const embed = vimeoEmbed(url);
+    if (!embed) { window.alert('Please use a Vimeo video, player or review link.'); return; }
+    rememberSelection();
+    insertHtml(embed);
+  }
+
   function addYoutube() {
     const url = window.prompt('Paste a YouTube URL');
     if (!url) return;
@@ -1111,11 +1152,12 @@ export function RichArticleEditor({ value, onChange, placeholder = 'Write or pas
   function handlePaste(event: React.ClipboardEvent<HTMLDivElement>) {
     const html = event.clipboardData.getData('text/html');
     const text = event.clipboardData.getData('text/plain');
-    const singleYoutube = text.trim() && !text.trim().includes('\n') ? (youtubeEmbed(text.trim()) || instagramEmbed(text.trim())) : '';
+    const trimmedText = text.trim();
+    const singleEmbed = trimmedText && !trimmedText.includes('\n') ? articleEmbed(trimmedText) : '';
     event.preventDefault();
     releaseEmptyFormattingBeforeText();
     rememberSelection();
-    if (singleYoutube) insertHtml(singleYoutube);
+    if (singleEmbed) insertHtml(singleEmbed);
     else if (html) insertHtml(sanitizePastedHtml(html));
     else insertHtml(plainTextToHtml(text));
   }
@@ -1148,6 +1190,7 @@ export function RichArticleEditor({ value, onChange, placeholder = 'Write or pas
         {toolbarButton('Table',addTable)}
         {toolbarButton('YouTube',addYoutube)}
         {toolbarButton('Instagram',addInstagram)}
+        {toolbarButton('Vimeo',addVimeo)}
         {toolbarButton('Line',()=>command('insertHorizontalRule'))}
       </div>
       <div className={styles.group}>
