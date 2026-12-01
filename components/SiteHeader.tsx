@@ -14,7 +14,10 @@ import { HeaderLogo } from './HeaderLogo';
 const links=[['E-Paper','/epaper'],['New Zealand','/category/new-zealand'],['Auckland','/category/auckland'],['Politics','/category/politics'],['Business','/category/business'],['Immigration','/category/immigration'],['India','/category/india'],['World','/category/world'],['Community','/category/communities'],['Entertainment','/category/entertainment'],['Sports','/category/sports'],['Opinion','/category/opinion']];
 
 /** quiet: no ads or promo strips in the header (used around the e-paper flipbook). */
-export async function SiteHeader({ quiet = false, cricketScores = true }: { quiet?: boolean; cricketScores?: boolean } = {}){
+/** Cricket scores in the header strip. Hidden for now (1 Dec 2026); set to true to bring them back. */
+const SHOW_CRICKET = false;
+
+export async function SiteHeader({ quiet = false, cricketScores = SHOW_CRICKET }: { quiet?: boolean; cricketScores?: boolean } = {}){
   const settings=await getPublicSiteSettings();
   const siteName=settings.identity.name||'Webfit News';
   const today=new Intl.DateTimeFormat('en-NZ',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'Pacific/Auckland'}).format(new Date());
