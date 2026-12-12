@@ -2,7 +2,7 @@
 .inner{width:min(1320px,calc(100% - 40px));margin:0 auto;display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:44px;align-items:center}
 
 .cover{display:block;color:inherit;text-decoration:none;perspective:900px}
-.paper{display:flex;flex-direction:column;gap:7px;aspect-ratio:560/792;background:#fff;padding:14px 14px 0;overflow:hidden;border:1px solid #ddd6c8;box-shadow:10px 12px 0 -2px #e2dccd,0 14px 30px rgba(0,0,0,.14);transform:rotate(-2deg);transition:transform .25s ease,box-shadow .25s ease}
+.paper{position:relative;display:flex;flex-direction:column;gap:7px;aspect-ratio:560/792;background:#fff;padding:14px 14px 0;overflow:hidden;border:1px solid #ddd6c8;box-shadow:10px 12px 0 -2px #e2dccd,0 14px 30px rgba(0,0,0,.14);transform:rotate(-2deg);transition:transform .25s ease,box-shadow .25s ease}
 .cover:hover .paper,.cover:focus-visible .paper{transform:rotate(0) translateY(-4px);box-shadow:10px 12px 0 -2px #e2dccd,0 20px 40px rgba(0,0,0,.2)}
 .paperTop{flex:none;display:flex;justify-content:space-between;font:700 7px/1 Arial,Helvetica,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#4b4740;border-bottom:1px solid #151515;padding-bottom:5px}
 .band .paperLogo{flex:none;width:52%;height:auto;max-height:none;align-self:center;margin:-3% 0 -7%;mix-blend-mode:multiply}
@@ -45,3 +45,7 @@
   .band{padding:28px 0;margin:22px 0}
   .lead{font-size:15.5px}
 }
+
+/* The real front page (iframe) over the simple drawing, faded in once it has been laid out. */
+.paperFrame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff;opacity:0;transition:opacity .4s ease;pointer-events:none}
+.paperFrameReady{opacity:1}

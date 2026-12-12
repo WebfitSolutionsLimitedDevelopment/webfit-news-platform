@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { useReadingGate } from './useReadingGate';
 
 /** The newsroom CMS and sign-in pages never load ads or analytics. */
-const PRIVATE_PATHS = /^\/(admin|login)(\/|$)/;
+const PRIVATE_PATHS = /^\/(admin|login|epaper\/cover)(\/|$)/;
 /**
  * No Google ads on these pages: the homepage (front page shows only Webfit's own booked ads,
  * Google ads start when a reader opens a story) and the e-paper (its own booked ads only).

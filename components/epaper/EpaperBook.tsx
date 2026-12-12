@@ -974,7 +974,25 @@ function BackPageView({ n, edition, shelf, extra }: { n: number; edition: Editio
 
 /* --------------------------------------------------------------- component */
 
-export function EpaperBook({ edition, shelf }: { edition: Edition; shelf: EditionSummary[] }) {
+/**
+ * Front page only, scaled to fill the window: used by /epaper/cover/[key], which the homepage
+ * shows in a small frame so its preview is the real front page, laid out by the same code.
+ */
+function CoverOnly({ node }: { node: ReactNode | null }) {
+  const [scale, setScale] = useState(0);
+  useEffect(() => {
+    const fit = () => setScale(window.innerWidth / PAGE_W);
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, []);
+  useEffect(() => {
+    if (node && window.parent !== window) window.parent.postMessage({ type: 'wf-epaper-cover-ready' }, window.location.origin);
+  }, [node]);
+  return <div style={{ width: PAGE_W, height: PAGE_H, transform: `scale(${scale})`, transformOrigin: '0 0', pointerEvents: 'none' }}>{node}</div>;
+}
+
+export function EpaperBook({ edition, shelf, coverOnly = false }: { edition: Edition; shelf: EditionSummary[]; coverOnly?: boolean }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const [pages, setPages] = useState<Array<{ key: string; label: string; node: ReactNode }> | null>(null);
 
@@ -1091,6 +1109,11 @@ export function EpaperBook({ edition, shelf }: { edition: Edition; shelf: Editio
     setListenAll(false);
     setReading(slug);
   };
+
+  if (coverOnly) return <>
+    <div aria-hidden="true" className={styles.measure} style={{ width: PAGE_W, height: PAGE_H }}><div className={styles.page}><div ref={hostRef}/></div></div>
+    <CoverOnly node={pages?.[0]?.node ?? null}/>
+  </>;
 
   return <>
     {/* Off-screen measuring room: same width and styles as a real page. */}

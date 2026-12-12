@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { featuredEdition, getEditionShelf } from '@/lib/epaper';
 import { resizedImage } from '@/lib/image-url';
 import styles from './EpaperPromo.module.css';
+import { EpaperCoverFrame } from './EpaperCoverFrame';
 
 /**
  * Homepage band for the e-paper: the edition /epaper opens, as a little front
@@ -25,6 +26,7 @@ export async function EpaperPromo() {
           <span className={styles.paperHeadline}>{main.headline}</span>
           {main.coverImage ? <img className={styles.paperImg} src={resizedImage(main.coverImage, 520, 72)} alt="" loading="lazy"/> : null}
           <span className={styles.paperLines} aria-hidden="true"><i/><i/><i/><i/><i/><i/></span>
+          <EpaperCoverFrame editionKey={main.key} title={`Front page of ${main.title}, ${main.coverage}`} className={styles.paperFrame} readyClass={styles.paperFrameReady}/>
         </span>
       </Link>
 

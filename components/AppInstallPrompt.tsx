@@ -7,7 +7,7 @@ import { useReadingGate } from './useReadingGate';
 /** The Webfit News iPhone app on the App Store. */
 export const IOS_APP_URL = process.env.NEXT_PUBLIC_IOS_APP_URL || 'https://apps.apple.com/nz/app/webfit-news/id6806497365';
 
-const SKIP = /^\/(admin|login|auth)(\/|$)/;
+const SKIP = /^\/(admin|login|auth|epaper\/cover)(\/|$)/;
 const KEY = 'wf-app-prompt';
 const DAY = 86_400_000;
 

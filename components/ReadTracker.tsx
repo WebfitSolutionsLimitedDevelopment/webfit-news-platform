@@ -9,7 +9,7 @@ import { usePathname } from 'next/navigation';
  * reader leaves or hides the tab. The browser keeps a random ID so we can tell
  * new readers from returning ones; no name, email or IP address is stored.
  */
-const SKIP = /^\/(admin|login|auth|api)(\/|$)/;
+const SKIP = /^\/(admin|login|auth|api|epaper\/cover)(\/|$)/;
 const KEY = 'wf-reader-id';
 
 function readerId(): { id: string; returning: boolean } {
