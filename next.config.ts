@@ -1,13 +1,15 @@
 import type { NextConfig } from 'next';
 
-const securityHeaders = [
+const baseHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
-  { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
   { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
 ];
+const securityHeaders = [...baseHeaders, { key: 'X-Frame-Options', value: 'DENY' }];
+// The e-paper front page on its own (/epaper/cover/...) is shown inside the homepage, so only our own site may frame it.
+const ownFrameHeaders = [...baseHeaders, { key: 'X-Frame-Options', value: 'SAMEORIGIN' }, { key: 'Content-Security-Policy', value: "frame-ancestors 'self'" }];
 
 const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
@@ -22,7 +24,10 @@ const nextConfig: NextConfig = {
     ],
   },
   async headers() {
-    return [{ source: '/(.*)', headers: securityHeaders }];
+    return [
+      { source: '/:path((?!epaper/cover/).*)', headers: securityHeaders },
+      { source: '/epaper/cover/:key', headers: ownFrameHeaders },
+    ];
   },
   async redirects() {
     return [
