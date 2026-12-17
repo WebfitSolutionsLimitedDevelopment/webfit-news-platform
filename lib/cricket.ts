@@ -158,6 +158,10 @@ async function buildBoard(): Promise<CricketBoard | null> {
   const listed = await call('cricScore', {}, secs('CRICKETDATA_LIST_SECONDS', 1200));
   const list = listed?.data;
   if (!Array.isArray(list)) return null;
+  // Never show old scores: if the provider hasn't answered for a while (e.g. its daily
+  // limit ran out), give up and let the next source answer instead.
+  const okAge = Date.now() - (Date.parse(listed?.okAt || '') || 0);
+  if (okAge > Math.max(3 * secs('CRICKETDATA_LIST_SECONDS', 1200), 3600) * 1000) return null;
   const matches = list.map(fromList).filter((m): m is CricMatch => !!m);
   if (!matches.length) return null;
 
@@ -191,6 +195,44 @@ const getCricketDataBoard = unstable_cache(buildBoard, ['cricket-board-v2'], { r
  * site has used since 1 Nov), then CricketData.org if its key is switched on.
  */
 export async function getCricketBoard(): Promise<CricketBoard | null> {
+  // CricketData.org when its key is on and it has answered recently (it covers every match,
+  // including New Zealand away Tests); otherwise CricTimes' free feed.
+  const fromCricketData = await getCricketDataBoard().catch(() => null);
+  if (fromCricketData) return fromCricketData;
   const { getCricTimesBoard } = await import('./cricket-crictimes');
-  return (await getCricTimesBoard()) ?? (await getCricketDataBoard().catch(() => null));
+  return getCricTimesBoard();
+}
+
+const FOLLOWED = /new zealand|white ferns|\bindia\b/i;
+const HOUR = 3600000;
+
+/** A feed sometimes files a game that hasn't begun under "live": no score, "upcoming", start still ahead. */
+function realState(m: CricMatch): CricMatch {
+  if (m.state !== 'live') return m;
+  const start = Date.parse(m.startsAt || '') || 0;
+  const scored = m.teams.some(t => t.score);
+  if (!scored && (/upcoming|yet to|starts|scheduled/i.test(m.status) || start > Date.now())) return { ...m, state: 'fixture', status: '' };
+  return m;
+}
+
+/**
+ * What the header ribbon shows: New Zealand and India matches only (men and women).
+ * A live game first; else one starting within 12 hours; else a result from the last
+ * day and a half (a week for a Test, which starts five days before it ends); else one
+ * starting within 36 hours. Nothing to show: null, and the ribbon is left out.
+ */
+export function ribbonBoard(board: CricketBoard | null): CricketBoard | null {
+  if (!board) return null;
+  const seen = new Set<string>();
+  const all = [...board.live, ...board.results, ...board.upcoming].map(realState)
+    .filter(m => m.teams.some(t => FOLLOWED.test(t.name)) && !seen.has(m.id) && (seen.add(m.id), true));
+  const now = Date.now();
+  const at = (m: CricMatch) => Date.parse(m.startsAt || '') || 0;
+  const nzFirst = (a: CricMatch, b: CricMatch) => Number(/new zealand|white ferns/i.test(b.name)) - Number(/new zealand|white ferns/i.test(a.name));
+  const live = all.filter(m => m.state === 'live').sort(nzFirst);
+  const results = all.filter(m => m.state === 'result' && at(m) && now - at(m) < (m.matchType === 'test' ? 7 * 24 : 36) * HOUR).sort((a, b) => at(b) - at(a));
+  const upcoming = all.filter(m => m.state === 'fixture' && at(m) > now - HOUR && at(m) - now < 36 * HOUR).sort((a, b) => at(a) - at(b));
+  const featured = live[0] ?? upcoming.find(m => at(m) - now < 12 * HOUR) ?? results[0] ?? upcoming[0] ?? null;
+  if (!featured) return null;
+  return { ...board, featured, scorecard: board.featured?.id === featured.id ? board.scorecard : null, live, results, upcoming };
 }

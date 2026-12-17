@@ -8,14 +8,14 @@ import s from './CricketBoard.module.css';
 const POLL_MS = 60_000;
 
 /** Keeps the board fresh while the tab is visible. The server caches, so this never adds provider calls. */
-function useLiveBoard(initial: Board) {
+function useLiveBoard(initial: Board, url = '/api/cricket') {
   const [board, setBoard] = useState(initial);
   useEffect(() => {
     let timer = 0;
     const tick = async () => {
       if (!document.hidden) {
         try {
-          const r = await fetch('/api/cricket');
+          const r = await fetch(url);
           const d = await r.json();
           if (d?.available) setBoard(d.board);
         } catch { /* keep what we have */ }
@@ -24,7 +24,7 @@ function useLiveBoard(initial: Board) {
     };
     timer = window.setTimeout(tick, POLL_MS);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [url]);
   return board;
 }
 
@@ -151,7 +151,7 @@ export function CricketBoardFull({ initial }: { initial: Board }) {
 
 /** Slim version for the header strip: the headline match only. */
 export function CricketBoardCompact({ initial }: { initial: Board }) {
-  const board = useLiveBoard(initial);
+  const board = useLiveBoard(initial, '/api/cricket?ribbon=1');
   const m = board.featured;
   const others = board.live.filter(x => x.id !== m?.id).length;
   return <section className={s.compact} aria-label="Cricket scores">
