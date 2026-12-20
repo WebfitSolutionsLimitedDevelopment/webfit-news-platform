@@ -15,7 +15,7 @@ const links=[['E-Paper','/epaper'],['New Zealand','/category/new-zealand'],['Auc
 
 /** quiet: no ads or promo strips in the header (used around the e-paper flipbook). */
 /** Cricket scores in the header strip. Hidden for now (1 Dec 2026); set to true to bring them back. */
-const SHOW_CRICKET = true;
+const SHOW_CRICKET = false;
 
 export async function SiteHeader({ quiet = false, cricketScores = SHOW_CRICKET }: { quiet?: boolean; cricketScores?: boolean } = {}){
   const settings=await getPublicSiteSettings();
