@@ -49,12 +49,12 @@ export async function POST(req:Request){
   // The volunteer role has no storage write grant. This route can only add a fresh, caller-owned image.
   const db=volunteer?createAdminClient():c.supabase;
   const bucket=db.storage.from('news-media');
-  // Newsroom images get the Webfit News badge baked in, unless the uploader opts out
-  // (author photos, supplied or third-party pictures). The clean file is kept under
+  // The Webfit News badge is baked in only when the uploader asks for it (watermark=1).
+  // Off by default since 20 Dec 2026. The clean file is kept under
   // originals/ so an image can be re-published without the badge later.
   let body:Blob=file;
   let stamped=false;
-  if(image&&String(form.get('watermark')??'1')!=='0'){
+  if(image&&String(form.get('watermark')??'0')==='1'){
     try{
       const out=await watermarkImage(await file.arrayBuffer(),file.type);
       if(out){body=new Blob([new Uint8Array(out)],{type:file.type});stamped=true}
