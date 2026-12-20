@@ -37,6 +37,7 @@ export async function getBreakingStories(limit=4){
     // The daily round-ups lead the homepage but aren't breaking news.
     .not('slug','like','sport-today-%')
     .not('slug','like','top-10-world-news-%')
+    .not('slug','like','top-10-nz-news-%')
     .gte('published_at',cutoff)
     .order('published_at',{ascending:false})
     .limit(limit);
