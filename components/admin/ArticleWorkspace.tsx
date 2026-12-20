@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { aucklandInputToISO, nowAucklandInput, toAucklandInput } from '@/lib/nz-time';
 import { watermarkOn } from '../../lib/watermark-pref';
 import WatermarkToggle from './WatermarkToggle';
 import { useRouter } from 'next/navigation';
@@ -21,15 +22,8 @@ type ConverterResult={
 const types=[['news','News'],['breaking_news','Breaking news'],['analysis','Analysis'],['opinion','Opinion'],['editorial','Editorial'],['explainer','Explainer'],['feature','Feature'],['interview','Interview'],['community','Community'],['press_release','Press release']];
 
 function slugify(value:string){return value.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,180)}
-function localDate(value?:string|null){if(!value)return'';const d=new Date(value);const p=(n:number)=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`}
-function currentAucklandDate(){
-  const parts=new Intl.DateTimeFormat('en-NZ',{
-    timeZone:'Pacific/Auckland',year:'numeric',month:'2-digit',day:'2-digit',
-    hour:'2-digit',minute:'2-digit',hourCycle:'h23'
-  }).formatToParts(new Date());
-  const get=(type:Intl.DateTimeFormatPartTypes)=>parts.find(part=>part.type===type)?.value||'';
-  return `${get('year')}-${get('month')}-${get('day')}T${get('hour')}:${get('minute')}`;
-}
+function localDate(value?:string|null){return toAucklandInput(value)}
+function currentAucklandDate(){return nowAucklandInput()}
 
 function formatRevisionDate(value:string){
   const date=new Date(value);
@@ -734,8 +728,8 @@ export default function ArticleWorkspace({
       seo_title:form.seo_title||null,meta_description:form.meta_description||null,
       social_title:form.social_title||null,social_description:form.social_description||null,
       canonical_url:form.canonical_url||null,
-      published_at:form.published_at?new Date(form.published_at).toISOString():null,
-      scheduled_at:finalStatus==='scheduled'&&form.scheduled_at?new Date(form.scheduled_at).toISOString():null,
+      published_at:aucklandInputToISO(form.published_at),
+      scheduled_at:finalStatus==='scheduled'?aucklandInputToISO(form.scheduled_at):null,
       is_breaking:form.is_breaking,is_featured:form.is_featured,is_editor_pick:form.is_editor_pick,is_homepage_hero:form.is_homepage_hero
     };
   }
