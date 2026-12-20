@@ -34,6 +34,9 @@ export async function getBreakingStories(limit=4){
     .select(storyFields)
     .eq('status','published')
     .or('is_breaking.eq.true,is_homepage_hero.eq.true')
+    // The daily round-ups lead the homepage but aren't breaking news.
+    .not('slug','like','sport-today-%')
+    .not('slug','like','top-10-world-news-%')
     .gte('published_at',cutoff)
     .order('published_at',{ascending:false})
     .limit(limit);
