@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { watermarkOn } from '../../lib/watermark-pref';
+import { takeWatermark } from '../../lib/watermark-pref';
 import WatermarkToggle from './WatermarkToggle';
 import { altFromFilename } from '../../lib/alt-text';
 import styles from './RichArticleEditor.module.css';
@@ -900,6 +900,7 @@ export function RichArticleEditor({ value, onChange, placeholder = 'Write or pas
     setMediaMessage('');
     const uploaded: MediaItem[] = [];
 
+    const stamp = takeWatermark();
     try {
       for (let index = 0; index < files.length; index += 1) {
         const file = files[index];
@@ -919,7 +920,7 @@ export function RichArticleEditor({ value, onChange, placeholder = 'Write or pas
           file.name.replace(/\.[^.]+$/,'').replaceAll('-',' ').replaceAll('_',' ')
         );
 
-        form.set('watermark', watermarkOn() ? '1' : '0');
+        form.set('watermark', stamp ? '1' : '0');
         const response = await fetch('/api/admin/media', { method: 'POST', body: form });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || `Could not upload ${file.name}.`);

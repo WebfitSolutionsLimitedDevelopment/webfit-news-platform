@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { compressImageForUpload, distributionCopy, formatUploadSize } from '../../lib/client-image-compression';
 import { altFromFilename } from '../../lib/alt-text';
-import { watermarkOn } from '../../lib/watermark-pref';
+import { takeWatermark } from '../../lib/watermark-pref';
 import WatermarkToggle from './WatermarkToggle';
 
 /** Most files one batch can take. Each file is its own request, so this keeps a batch to a few minutes. */
@@ -55,7 +55,7 @@ export default function MediaUploader() {
     if (!files.length) { setMsg('Choose files first.'); return; }
     setBusy(true);
     setFailed([]);
-    const stamp = watermarkOn();
+    const stamp = takeWatermark();
     const results: Result[] = [];
     let next = 0;
     setMsg(`Uploading 0 of ${files.length}...`);

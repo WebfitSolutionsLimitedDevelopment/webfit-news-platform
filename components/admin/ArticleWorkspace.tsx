@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { aucklandInputToISO, nowAucklandInput, toAucklandInput } from '@/lib/nz-time';
-import { watermarkOn } from '../../lib/watermark-pref';
+import { takeWatermark } from '../../lib/watermark-pref';
 import WatermarkToggle from './WatermarkToggle';
 import { useRouter } from 'next/navigation';
 import styles from './ArticleWorkspace.module.css';
@@ -507,7 +507,7 @@ export default function ArticleWorkspace({
       const fd=new FormData();
       fd.set('file',compressed);
       fd.set('alt_text',altFromFilename(file.name));
-      fd.set('watermark',watermarkOn()?'1':'0');
+      fd.set('watermark',takeWatermark()?'1':'0');
 
       const r=await fetch('/api/admin/media',{method:'POST',body:fd});
       const d=await r.json();

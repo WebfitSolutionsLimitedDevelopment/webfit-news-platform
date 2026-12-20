@@ -268,27 +268,7 @@ body{background:#fff;color:var(--wf-ink);-webkit-font-smoothing:antialiased}.she
 @keyframes app-prompt-in{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.app-prompt{animation:none}}
 
-/* Use the site's original brand logo without a visible white tile. */
-.story-card .story-image:has(img[src*="/storage/v1/"]),
-.article-hero:has(> img[src*="/storage/v1/"]) { position: relative; isolation: isolate; }
-.story-card .story-image:has(img[src*="/storage/v1/"])::after,
-.article-hero:has(> img[src*="/storage/v1/"])::after {
-  content: "";
-  position: absolute;
-  right: 8px;
-  bottom: 8px;
-  width: clamp(45px, 10%, 72px);
-  aspect-ratio: 1;
-  background: url("/webfit-news-logo-400.webp") center / contain no-repeat;
-  mix-blend-mode: multiply;
-  opacity: .8;
-  pointer-events: none;
-  z-index: 2;
-}
-@media(max-width:600px){
-  .story-card .story-image:has(img[src*="/storage/v1/"])::after,
-  .article-hero:has(> img[src*="/storage/v1/"])::after { right: 5px; bottom: 5px; width: clamp(38px, 11%, 58px); }
-}
+/* No logo is drawn over story photos (removed 21 Dec 2026). Pictures appear as uploaded. */
 
 /* Instagram embeds are portrait-oriented; do not inherit the YouTube 16:9 iframe ratio. */
 .article-body .article-embed-instagram{max-width:540px;margin:1.8em auto}
