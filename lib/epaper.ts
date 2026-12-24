@@ -46,6 +46,13 @@ const MIN_STORY_WORDS = 60;
 /** The front-page story is printed up to this length, so it fits on the front page. */
 const FRONT_WORDS = 280;
 
+/** Daily round-up series kept off the e-paper (still on the website). Matched on slug start. */
+export const EPAPER_EXCLUDED_SLUG_PREFIXES = ['top-10-nz-news-', 'top-10-world-news-', 'sport-today-', 'nz-coalition-talks-update-'];
+export function isExcludedFromEpaper(slug: string | null | undefined): boolean {
+  const s = (slug || '').toLowerCase();
+  return EPAPER_EXCLUDED_SLUG_PREFIXES.some(prefix => s.startsWith(prefix));
+}
+
 /** The paper's pages: each desk gathers several sections and gets one page. */
 export const DESKS: Array<{ title: string; kicker: string; keys: SectionKey[] }> = [
   { title: 'Aotearoa Today', kicker: 'New Zealand news', keys: ['nz'] },
@@ -316,7 +323,7 @@ const getWindowStories = cache(async (fromIso: string, toIso: string): Promise<E
   ]);
   if (error) throw error;
   const byId = new Map<string, CategoryRow>((cats || []).map((c: any) => [c.id, c as CategoryRow]));
-  return (data || []).map((row: any) => {
+  return (data || []).filter((row: any) => !isExcludedFromEpaper(row.slug)).map((row: any) => {
     const { key, name } = sectionFor(row.article_categories || [], byId);
     const views = Number(row.view_count || 0);
     const score = (row.is_homepage_hero ? 1000 : 0) + (row.is_breaking ? 400 : 0) + (row.is_featured ? 300 : 0) + (row.is_editor_pick ? 200 : 0) + Math.min(views, 5000) / 10;
